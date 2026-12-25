@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToolCoop — Neighborhood Tool Library &amp; Repair Cafe</title>
+  <link rel="stylesheet" href="vendor/agentic-dom-bridge.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true">TC</div>
+      <div>
+        <h1>ToolCoop Neighborhood Library</h1>
+        <p class="subtitle">Free Member Tool Lending &amp; Weekend Repair Cafe · Federated Origin 3</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <a id="link-back-diag" class="btn-secondary" href="http://127.0.0.1:8081/">WrenchWeb Diagnostics</a>
+      <button id="btn-theme-toggle" type="button" class="btn-secondary">Dark Theme</button>
+    </div>
+  </header>
+
+  <main class="layout-grid">
+    <div class="left-col">
+      <section class="panel" id="tools-panel" aria-labelledby="tools-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="tools-heading">Borrowable Repair Tools ($0 Member Deposit)</h2>
+            <p class="muted">Select tools below to draft a weekend borrow reservation (3-day loan).</p>
+          </div>
+          <select id="day-filter" aria-label="Check availability for day">
+            <option value="saturday">Saturday Availability</option>
+            <option value="sunday">Sunday Availability</option>
+          </select>
+        </div>
+        <div id="tool-list" class="tool-grid"></div>
+      </section>
+
+      <section class="panel" id="cafe-panel" aria-labelledby="cafe-heading">
+        <h2 id="cafe-heading">Weekend Repair Cafe Volunteer Benches</h2>
+        <p class="muted">Free community benches with multimeter stations and volunteer mentors.</p>
+        <ul id="cafe-list" class="compact-list"></ul>
+      </section>
+    </div>
+
+    <div class="right-col">
+      <section class="panel" id="reservation-panel" aria-labelledby="res-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="res-heading">Draft Tool Reservation</h2>
+            <p class="muted">Local reservation draft · Version <span id="state-version">0</span></p>
+          </div>
+        </div>
+        <form id="reservation-form" class="res-form">
+          <label for="res-member">Member Name</label>
+          <input id="res-member" type="text" maxlength="60" placeholder="Your member name" required>
+          <label for="res-day">Pickup Day</label>
+          <select id="res-day">
+            <option value="saturday">Saturday (Return by Tuesday 18:00)</option>
+            <option value="sunday">Sunday (Return by Wednesday 18:00)</option>
+          </select>
+          <label for="res-tool">Primary Tool ID</label>
+          <select id="res-tool">
+            <option value="TL-TORX-SET">TL-TORX-SET — Security Torx T10–T30 Driver Set</option>
+            <option value="TL-DMM-600">TL-DMM-600 — True-RMS Digital Multimeter</option>
+            <option value="TL-CLAMP-PL">TL-CLAMP-PL — Spring Hose-Clamp Pliers</option>
+            <option value="TL-GASKET-PK">TL-GASKET-PK — Silicone Pick &amp; Seal Kit</option>
+            <option value="TL-SOCKET-10">TL-SOCKET-10 — Deep Metric Socket Set</option>
+            <option value="TL-INSUL-TEST">TL-INSUL-TEST — Insulation Continuity Tester</option>
+            <option value="TL-HEX-BALL">TL-HEX-BALL — Metric Ball-End Hex Key Set</option>
+            <option value="TL-SOLDER-60">TL-SOLDER-60 — Soldering &amp; Crimp Kit</option>
+          </select>
+          <button type="submit" class="btn-danger">Draft Tool Reservation</button>
+        </form>
+        <p id="res-feedback" class="feedback" role="status"></p>
+        <ul id="res-list" class="compact-list"></ul>
+      </section>
+
+      <div id="dom-bridge-inspector"></div>
+
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask ToolCoop</h2>
+        <p>Check weekend availability for repair tools, list open Repair Cafe volunteer benches by specialty, and draft a local tool reservation.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

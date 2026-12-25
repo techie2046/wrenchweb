@@ -1,0 +1,80 @@
+{
+  "brand": "SparesDepot Assistant",
+  "networks": [
+    {
+      "name": "wrenchweb_spares",
+      "front_man": "wrenchweb_spares_assistant",
+      "hocon": "./wrenchweb_spares.network.json",
+      "description": "Search OEM and compatible third-party appliance spare parts, compare prices and warranty, fill a quote basket, and reserve a 48-hour counter pickup hold at SparesDepot.",
+      "tags": [
+        "agentified-website",
+        "right-to-repair",
+        "spare-parts"
+      ],
+      "sample_queries": [
+        "Find OEM and compatible drain pumps for washer-fl-220 and show the savings.",
+        "Add one SP-DP-220-CMP compatible drain pump to my quote basket.",
+        "Reserve my quote basket for Saturday morning pickup under Sam Lee.",
+        "Can you ship internationally or take a credit card payment online?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only; read-only catalog bridge shared with WrenchWeb Diagnostics."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenchweb_spares",
+    "front_man": "wrenchweb_spares_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenchweb_spares",
+        "front_man": "wrenchweb_spares_assistant",
+        "aliases": [
+          "wrenchweb_spares",
+          "wrenchweb_spares_assistant"
+        ],
+        "url": "wrenchweb_spares"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_catalog_state",
+      "find_compatible_parts",
+      "add_to_quote_basket",
+      "reserve_counter_pickup"
+    ]
+  }
+}

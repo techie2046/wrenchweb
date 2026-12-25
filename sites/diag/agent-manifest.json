@@ -1,0 +1,87 @@
+{
+  "brand": "WrenchWeb Diagnostics Assistant",
+  "networks": [
+    {
+      "name": "wrenchweb_diag",
+      "front_man": "wrenchweb_diag_assistant",
+      "hocon": "./wrenchweb_diag.network.json",
+      "description": "Diagnose washer and espresso fault codes, highlight schematic components, check spare parts at SparesDepot and borrowable tools at ToolCoop, and export a Repair Packet.",
+      "tags": [
+        "agentified-website",
+        "right-to-repair",
+        "diagnostics"
+      ],
+      "sample_queries": [
+        "My front-load washer shows error E20 and hums without draining. Diagnose it and highlight the suspect part.",
+        "Find OEM and compatible replacement drain pumps from SparesDepot and add the compatible option to my Repair BOM.",
+        "Ask ToolCoop if a Torx T20 driver and digital multimeter are available this Saturday.",
+        "Can you dispatch an on-site technician or process a credit card payment for parts?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8082",
+    "http://[::1]:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers (SparesDepot and ToolCoop) after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenchweb_diag",
+    "front_man": "wrenchweb_diag_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f4c5c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenchweb_diag",
+        "front_man": "wrenchweb_diag_assistant",
+        "aliases": [
+          "wrenchweb_diag",
+          "wrenchweb_diag_assistant"
+        ],
+        "url": "wrenchweb_diag"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_workbench_state",
+      "select_appliance",
+      "lookup_error_code",
+      "highlight_svg_part",
+      "log_multimeter_reading",
+      "add_to_repair_bom",
+      "remove_from_repair_bom",
+      "export_repair_packet"
+    ]
+  }
+}

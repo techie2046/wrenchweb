@@ -1,0 +1,16 @@
+{
+  "name": "wrenchweb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WrenchWeb: 3-origin federated Right-to-Repair Open Agentic Web application + agentic-dom-bridge",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/dev-all.mjs",
+    "set-origins": "node scripts/set-origins.mjs",
+    "set-origins:local": "node scripts/set-origins.mjs --mode local",
+    "build": "node scripts/set-origins.mjs --mode local",
+    "test": "node --test \"packages/agentic-dom-bridge/tests/*.test.mjs\" \"sites/*/tests/*.test.mjs\"",
+    "check": "node scripts/verify-all.mjs"
+  }
+}

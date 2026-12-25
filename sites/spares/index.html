@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SparesDepot — Indie Spare Parts &amp; Cross-Reference Catalog</title>
+  <link rel="stylesheet" href="vendor/agentic-dom-bridge.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true">SD</div>
+      <div>
+        <h1>SparesDepot Indie Parts</h1>
+        <p class="subtitle">OEM &amp; Third-Party Cross-Reference Catalog · Federated Origin 2</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <a id="link-back-diag" class="btn-secondary" href="http://127.0.0.1:8081/">WrenchWeb Diagnostics</a>
+      <button id="btn-theme-toggle" type="button" class="btn-secondary">Dark Theme</button>
+    </div>
+  </header>
+
+  <main class="layout-grid">
+    <section class="panel" id="catalog-panel" aria-labelledby="catalog-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="catalog-heading">Verified Replacement Parts Catalog</h2>
+          <p class="muted">Compare OEM vs. compatible third-party specs, warranty, and local counter pickup stock.</p>
+        </div>
+        <div class="filter-bar">
+          <select id="filter-appliance" aria-label="Filter by appliance">
+            <option value="">All appliances</option>
+            <option value="washer-fl-220">Front-Load Washer (washer-fl-220)</option>
+            <option value="espresso-e61-compact">Espresso Machine (espresso-e61-compact)</option>
+          </select>
+          <input id="filter-query" type="search" placeholder="Search SKU or spec (e.g. drain pump)">
+          <button id="btn-filter-catalog" type="button" class="btn-primary">Search</button>
+        </div>
+      </div>
+
+      <div id="catalog-list" class="catalog-grid"></div>
+    </section>
+
+    <div class="right-col">
+      <section class="panel" id="basket-panel" aria-labelledby="basket-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="basket-heading">Local Quote Basket &amp; Counter Pickup</h2>
+            <p class="muted">No online payment — reserve parts for 48-hour counter hold · Version <span id="state-version">0</span></p>
+          </div>
+        </div>
+        <ul id="basket-list" class="compact-list"></ul>
+        <p id="basket-total" class="total-line">Quote Total: $0.00</p>
+
+        <form id="pickup-form" class="pickup-form">
+          <label for="pickup-name">Pickup Name</label>
+          <input id="pickup-name" type="text" maxlength="60" placeholder="Your name for counter hold" required>
+          <label for="pickup-window">Pickup Hold Window</label>
+          <select id="pickup-window">
+            <option value="today-afternoon">Today 14:00–18:00</option>
+            <option value="tomorrow-morning">Tomorrow 09:00–13:00</option>
+            <option value="saturday-morning">Saturday 09:00–14:00</option>
+          </select>
+          <button type="submit" class="btn-danger">Reserve Counter Pickup</button>
+        </form>
+        <p id="pickup-feedback" class="feedback" role="status"></p>
+      </section>
+
+      <div id="dom-bridge-inspector"></div>
+
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask SparesDepot</h2>
+        <p>Search OEM and compatible spare parts by part ID, appliance, or spec, add parts to your quote basket, and reserve a 48-hour counter pickup hold.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

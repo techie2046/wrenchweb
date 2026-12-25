@@ -1,0 +1,23 @@
+{
+  "name": "agentic-dom-bridge",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-dependency ES module for visual DOM/SVG spotlighting, live audit logging, and AI-safety Undo/Redo rollback on Open Agentic Web sites.",
+  "main": "src/agentic-dom-bridge.js",
+  "exports": {
+    ".": "./src/agentic-dom-bridge.js",
+    "./css": "./src/agentic-dom-bridge.css"
+  },
+  "license": "MIT",
+  "keywords": [
+    "open-agentic-web",
+    "agentic-web",
+    "dom-bridge",
+    "undo-redo",
+    "svg-spotlight",
+    "ai-safety"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

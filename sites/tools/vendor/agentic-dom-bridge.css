@@ -1,0 +1,248 @@
+/* agentic-dom-bridge.css — MIT License
+ * Visual spotlighting (DOM + inline SVG) and Agent Action Inspector & Undo Bar.
+ */
+
+:root {
+  --adb-read: #0d9488;
+  --adb-read-glow: rgba(13, 148, 136, 0.35);
+  --adb-write: #d97706;
+  --adb-write-glow: rgba(217, 119, 6, 0.38);
+  --adb-irreversible: #e11d48;
+  --adb-irreversible-glow: rgba(225, 29, 72, 0.4);
+  --adb-surface: var(--surface, #ffffff);
+  --adb-surface-alt: var(--surface-alt, #f8fafc);
+  --adb-border: var(--border, #cbd5e1);
+  --adb-text: var(--text, #0f172a);
+  --adb-muted: var(--muted, #475569);
+}
+
+/* DOM spotlight rings */
+.adb-dom-spotlight {
+  position: relative;
+  outline: 3px solid var(--adb-read);
+  outline-offset: 3px;
+  border-radius: 8px;
+  animation: adb-pulse-read 1.1s ease-in-out infinite;
+  transition: outline-color 0.2s ease;
+}
+
+.adb-dom-spotlight.adb-effect-write {
+  outline-color: var(--adb-write);
+  animation-name: adb-pulse-write;
+}
+
+.adb-dom-spotlight.adb-effect-irreversible {
+  outline-color: var(--adb-irreversible);
+  animation-name: adb-pulse-irreversible;
+}
+
+/* SVG spotlighting without altering viewBox or layout */
+.adb-svg-spotlight,
+.adb-svg-spotlight * {
+  vector-effect: non-scaling-stroke;
+}
+
+.adb-svg-spotlight {
+  filter: drop-shadow(0 0 6px var(--adb-read)) drop-shadow(0 0 12px var(--adb-read-glow));
+  animation: adb-svg-pulse 1.1s ease-in-out infinite;
+}
+
+.adb-svg-spotlight.adb-effect-write {
+  filter: drop-shadow(0 0 6px var(--adb-write)) drop-shadow(0 0 14px var(--adb-write-glow));
+}
+
+.adb-svg-spotlight.adb-effect-irreversible {
+  filter: drop-shadow(0 0 6px var(--adb-irreversible)) drop-shadow(0 0 14px var(--adb-irreversible-glow));
+}
+
+@keyframes adb-pulse-read {
+  0%, 100% { box-shadow: 0 0 0 0 var(--adb-read-glow); }
+  50% { box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); }
+}
+
+@keyframes adb-pulse-write {
+  0%, 100% { box-shadow: 0 0 0 0 var(--adb-write-glow); }
+  50% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); }
+}
+
+@keyframes adb-pulse-irreversible {
+  0%, 100% { box-shadow: 0 0 0 0 var(--adb-irreversible-glow); }
+  50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+}
+
+@keyframes adb-svg-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+/* Floating action badge */
+.adb-floating-badge {
+  position: absolute;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #ffffff;
+  background: var(--adb-read);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  white-space: nowrap;
+}
+
+.adb-floating-badge.adb-effect-write {
+  background: var(--adb-write);
+}
+
+.adb-floating-badge.adb-effect-irreversible {
+  background: var(--adb-irreversible);
+}
+
+/* Agent Action Inspector & Undo Bar */
+.adb-inspector {
+  border: 1px solid var(--adb-border);
+  border-radius: 12px;
+  background: var(--adb-surface);
+  color: var(--adb-text);
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.adb-inspector-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--adb-surface-alt);
+  border-bottom: 1px solid var(--adb-border);
+}
+
+.adb-inspector-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adb-inspector-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.adb-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--adb-read);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adb-inspector-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adb-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--adb-border);
+  background: var(--adb-surface);
+  color: var(--adb-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adb-btn:hover:not(:disabled) {
+  border-color: var(--adb-write);
+}
+
+.adb-btn-undo:not(:disabled) {
+  background: var(--adb-write);
+  border-color: var(--adb-write);
+  color: #ffffff;
+}
+
+.adb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.adb-log-wrap {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 14px;
+}
+
+.adb-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--adb-muted);
+}
+
+.adb-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adb-log-item {
+  padding: 7px 10px;
+  border: 1px solid var(--adb-border);
+  border-radius: 8px;
+  background: var(--adb-surface-alt);
+}
+
+.adb-log-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adb-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--adb-read);
+}
+
+.adb-badge.adb-effect-write {
+  background: var(--adb-write);
+}
+
+.adb-badge.adb-effect-irreversible {
+  background: var(--adb-irreversible);
+}
+
+.adb-log-action {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.adb-log-time {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--adb-muted);
+}
+
+.adb-log-sub {
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: var(--adb-muted);
+  word-break: break-word;
+}

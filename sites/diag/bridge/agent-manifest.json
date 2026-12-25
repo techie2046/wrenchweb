@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "wrenchweb_diag"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

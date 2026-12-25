@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>agentic-dom-bridge Standalone Demo</title>
+  <link rel="stylesheet" href="../src/agentic-dom-bridge.css">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #0f172a; background: #f8fafc; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1rem; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    button { padding: 8px 12px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-weight: 600; }
+    button:hover { background: #f1f5f9; }
+    svg { width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1><code>agentic-dom-bridge</code> Standalone Demo</h1>
+  <p>Zero-dependency visual spotlighting, SVG part focus, and Undo/Redo rollback for Open Agentic Web sites.</p>
+
+  <div class="controls">
+    <button id="btn-read" type="button">Simulate Read Spotlight (Teal)</button>
+    <button id="btn-write" type="button">Simulate SVG Write Action (Amber)</button>
+    <button id="btn-irrev" type="button">Simulate Irreversible Spotlight (Coral)</button>
+  </div>
+
+  <div class="demo-grid">
+    <div class="card">
+      <h2>Inline SVG Target</h2>
+      <svg viewBox="0 0 320 180" aria-label="Sample machine schematic">
+        <rect x="20" y="20" width="280" height="140" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
+        <g id="part-pump">
+          <circle cx="105" cy="95" r="34" fill="#e0f2fe" stroke="#0369a1" stroke-width="3" />
+          <text x="105" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Pump</text>
+        </g>
+        <g id="part-valve">
+          <rect x="190" y="65" width="76" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="3" />
+          <text x="228" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Valve</text>
+        </g>
+      </svg>
+      <p id="selected-status">Selected part: <strong>none</strong></p>
+    </div>
+    <div class="card" id="inspector-root"></div>
+  </div>
+
+  <script type="module">
+    import { createDomBridge } from "../src/agentic-dom-bridge.js";
+
+    let state = { selected: "none" };
+    const statusEl = document.querySelector("#selected-status");
+    const render = () => {
+      statusEl.textContent = `Selected part: ${state.selected}`;
+    };
+
+    const bridge = createDomBridge({ maxHistory: 10, spotlightDurationMs: 2400 });
+    bridge.mountInspector(document.querySelector("#inspector-root"));
+
+    const selectAction = bridge.wrapAction(
+      {
+        name: "highlight_svg_part",
+        effect: "write",
+        execute: ({ partId }) => {
+          state = { selected: partId };
+          render();
+          return { ok: true, selected: partId };
+        },
+      },
+      {
+        targetSelector: ({ partId }) => `#${partId}`,
+        captureSnapshot: () => ({ ...state }),
+        restoreSnapshot: (snap) => {
+          state = { ...snap };
+          render();
+        },
+      },
+    );
+
+    document.querySelector("#btn-read").addEventListener("click", () => {
+      bridge.spotlight("#part-valve", { label: "website_get_workbench_state", effect: "read" });
+    });
+    document.querySelector("#btn-write").addEventListener("click", () => {
+      selectAction.execute({ partId: state.selected === "part-pump" ? "part-valve" : "part-pump" });
+    });
+    document.querySelector("#btn-irrev").addEventListener("click", () => {
+      bridge.spotlight("#selected-status", { label: "website_export_repair_packet", effect: "irreversible" });
+    });
+  </script>
+</body>
+</html>

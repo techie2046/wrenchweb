@@ -1,0 +1,80 @@
+{
+  "brand": "ToolCoop Assistant",
+  "networks": [
+    {
+      "name": "wrenchweb_tools",
+      "front_man": "wrenchweb_tools_assistant",
+      "hocon": "./wrenchweb_tools.network.json",
+      "description": "Check Saturday and Sunday availability for borrowable repair tools ($0 member deposit), list open Repair Cafe volunteer benches, and draft a local tool reservation at ToolCoop.",
+      "tags": [
+        "agentified-website",
+        "right-to-repair",
+        "tool-library"
+      ],
+      "sample_queries": [
+        "Are a Torx T20 driver and digital multimeter available to borrow this Saturday?",
+        "List open Repair Cafe volunteer benches for Appliances this weekend.",
+        "Draft a Saturday tool reservation for TL-TORX-SET and TL-DMM-600 under Sam Lee.",
+        "Can you sell me replacement spare parts or deliver tools to my house?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only; read-only tool and Repair Cafe bridge shared with WrenchWeb Diagnostics."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenchweb_tools",
+    "front_man": "wrenchweb_tools_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#166534"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenchweb_tools",
+        "front_man": "wrenchweb_tools_assistant",
+        "aliases": [
+          "wrenchweb_tools",
+          "wrenchweb_tools_assistant"
+        ],
+        "url": "wrenchweb_tools"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_coop_state",
+      "check_tool_availability",
+      "list_repair_cafe_slots",
+      "draft_tool_reservation"
+    ]
+  }
+}

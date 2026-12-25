@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WrenchWeb Diagnostics Workbench — Right-to-Repair Open Agentic Web</title>
+  <link rel="stylesheet" href="vendor/agentic-dom-bridge.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="walkthrough.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true">WW</div>
+      <div>
+        <h1>WrenchWeb Diagnostics</h1>
+        <p class="subtitle">Right-to-Repair Schematic Workbench · Federated Origin 1</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="appliance-switcher" role="group" aria-label="Select appliance">
+        <button id="btn-appliance-washer" type="button" class="switch-btn active" data-appliance="washer-fl-220">Front-Load Washer</button>
+        <button id="btn-appliance-espresso" type="button" class="switch-btn" data-appliance="espresso-e61-compact">Espresso Machine</button>
+      </div>
+      <button id="btn-walkthrough" type="button" class="btn-accent">Run 15s Guided Walkthrough (No API Key Needed)</button>
+      <button id="btn-theme-toggle" type="button" class="btn-secondary" aria-label="Toggle light or dark theme">Dark Theme</button>
+    </div>
+  </header>
+
+  <div id="walkthrough-banner" class="walkthrough-banner" hidden>
+    <div class="walkthrough-header">
+      <span class="walkthrough-badge">UI Walkthrough Preview — Open LLM Settings below to run live with Otari, Gemini, or OpenRouter.</span>
+      <button id="btn-walkthrough-close" type="button" class="btn-secondary btn-xs">Dismiss</button>
+    </div>
+    <p id="walkthrough-step-text" class="walkthrough-text"></p>
+    <pre id="walkthrough-payload" class="walkthrough-payload" hidden></pre>
+  </div>
+
+  <main class="workbench-grid">
+    <!-- Left Column: Interactive SVG Schematic + Part Inspector -->
+    <section class="panel" id="schematic-panel" aria-labelledby="schematic-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="schematic-heading">Interactive Appliance Schematic</h2>
+          <p id="appliance-meta" class="muted">Front-Load Washing Machine (washer-fl-220) — Click any component or run a fault lookup.</p>
+        </div>
+        <div class="fault-bar">
+          <label for="fault-code-select" class="sr-only">Fault Code</label>
+          <select id="fault-code-select" aria-label="Select fault code">
+            <option value="">Inspect fault code…</option>
+            <option value="E20">E20 — Drain timeout</option>
+            <option value="E10">E10 — Water fill timeout</option>
+            <option value="E40">E40 — Door lock failure</option>
+            <option value="E60">E60 — Water heating fault</option>
+          </select>
+          <button id="btn-lookup-fault" type="button" class="btn-primary">Diagnose</button>
+        </div>
+      </div>
+
+      <div id="svg-stage" class="svg-stage">
+        <!-- Washer SVG -->
+        <svg id="svg-washer-fl-220" class="schematic-svg" viewBox="0 0 640 420" role="img" aria-label="Front-Load Washing Machine internal schematic">
+          <rect x="40" y="20" width="560" height="380" rx="18" class="svg-chassis" />
+          <rect x="64" y="38" width="512" height="54" rx="8" class="svg-panel" />
+          <text x="82" y="70" class="svg-title">WASHER-FL-220 · 220V FRONT-LOAD CHASSIS</text>
+          <circle cx="530" cy="65" r="14" class="svg-dial" />
+
+          <!-- Drum outline -->
+          <circle cx="320" cy="230" r="112" class="svg-drum-outer" />
+          <circle cx="320" cy="230" r="82" class="svg-drum-inner" />
+
+          <!-- Part 1: Dual Water Inlet Solenoid -->
+          <g id="part-inlet-valve" class="svg-part" tabindex="0" role="button" aria-label="Dual Water Inlet Solenoid">
+            <rect x="82" y="106" width="112" height="50" rx="8" class="part-shape" />
+            <line x1="138" y1="156" x2="138" y2="188" class="part-pipe" />
+            <text x="138" y="128" text-anchor="middle" class="part-label">Inlet Valve</text>
+            <text x="138" y="144" text-anchor="middle" class="part-sub">3.5–4.5 kΩ</text>
+          </g>
+
+          <!-- Part 2: PTC Door Lock Interlock -->
+          <g id="part-door-latch" class="svg-part" tabindex="0" role="button" aria-label="PTC Door Lock Interlock">
+            <rect x="444" y="182" width="116" height="54" rx="8" class="part-shape" />
+            <circle cx="460" cy="209" r="6" class="part-dot" />
+            <text x="506" y="206" text-anchor="middle" class="part-label">Door Latch</text>
+            <text x="506" y="222" text-anchor="middle" class="part-sub">PTC 600–1200 Ω</text>
+          </g>
+
+          <!-- Part 3: Rear Drum Bearing & Spider -->
+          <g id="part-drum-bearing" class="svg-part" tabindex="0" role="button" aria-label="Rear Drum Bearing and Spider">
+            <circle cx="320" cy="230" r="36" class="part-shape" />
+            <circle cx="320" cy="230" r="12" class="part-dot" />
+            <text x="320" y="218" text-anchor="middle" class="part-label">Drum Bearing</text>
+            <text x="320" y="255" text-anchor="middle" class="part-sub">Rear Spider</text>
+          </g>
+
+          <!-- Part 4: 2000W Heating Element & NTC -->
+          <g id="part-heater-element" class="svg-part" tabindex="0" role="button" aria-label="2000W Heating Element and NTC">
+            <rect x="242" y="316" width="156" height="44" rx="10" class="part-shape" />
+            <path d="M258 338 Q280 324 302 338 T346 338 T382 338" class="part-coil" />
+            <text x="320" y="334" text-anchor="middle" class="part-label">2000W Heater</text>
+            <text x="320" y="350" text-anchor="middle" class="part-sub">24–32 Ω · &gt;2 MΩ</text>
+          </g>
+
+          <!-- Part 5: Drain Pump Assembly -->
+          <g id="part-drain-pump" class="svg-part" tabindex="0" role="button" aria-label="Drain Pump Assembly">
+            <rect x="434" y="312" width="136" height="62" rx="10" class="part-shape" />
+            <circle cx="464" cy="343" r="16" class="part-coil" />
+            <text x="518" y="338" text-anchor="middle" class="part-label">Drain Pump</text>
+            <text x="518" y="355" text-anchor="middle" class="part-sub">220V 30W · 150–250 Ω</text>
+          </g>
+        </svg>
+
+        <!-- Espresso SVG -->
+        <svg id="svg-espresso-e61-compact" class="schematic-svg" viewBox="0 0 640 420" role="img" aria-label="Home Espresso Machine internal schematic" hidden>
+          <rect x="50" y="24" width="540" height="372" rx="18" class="svg-chassis" />
+          <rect x="74" y="42" width="492" height="48" rx="8" class="svg-panel" />
+          <text x="92" y="72" class="svg-title">ESPRESSO-E61-COMPACT · 230V BREW &amp; STEAM CHASSIS</text>
+
+          <!-- Boiler silhouette -->
+          <rect x="230" y="114" width="160" height="148" rx="18" class="svg-drum-outer" />
+          <text x="310" y="192" text-anchor="middle" class="part-sub">Brass Boiler</text>
+
+          <!-- Part 1: Brew Thermostat 107C -->
+          <g id="part-boiler-thermostat" class="svg-part" tabindex="0" role="button" aria-label="Brew Thermostat 107C">
+            <rect x="248" y="122" width="124" height="46" rx="8" class="part-shape" />
+            <text x="310" y="143" text-anchor="middle" class="part-label">Thermostat 107°C</text>
+            <text x="310" y="159" text-anchor="middle" class="part-sub">&lt; 1 Ω closed</text>
+          </g>
+
+          <!-- Part 2: ULKA-style 48W Vibration Pump -->
+          <g id="part-vibration-pump" class="svg-part" tabindex="0" role="button" aria-label="ULKA-style 48W Vibration Pump">
+            <rect x="86" y="254" width="138" height="72" rx="10" class="part-shape" />
+            <text x="155" y="286" text-anchor="middle" class="part-label">Vibration Pump</text>
+            <text x="155" y="304" text-anchor="middle" class="part-sub">48W 230V · ULKA</text>
+          </g>
+
+          <!-- Part 3: 3-Way Brew Solenoid -->
+          <g id="part-solenoid-valve" class="svg-part" tabindex="0" role="button" aria-label="3-Way Brew Solenoid">
+            <rect x="416" y="122" width="132" height="58" rx="8" class="part-shape" />
+            <text x="482" y="148" text-anchor="middle" class="part-label">3-Way Solenoid</text>
+            <text x="482" y="165" text-anchor="middle" class="part-sub">1.2–2.2 kΩ coil</text>
+          </g>
+
+          <!-- Part 4: 58mm Silicone Grouphead Gasket -->
+          <g id="part-group-gasket" class="svg-part" tabindex="0" role="button" aria-label="58mm Silicone Grouphead Gasket">
+            <rect x="416" y="216" width="132" height="56" rx="10" class="part-shape" />
+            <text x="482" y="241" text-anchor="middle" class="part-label">Group Gasket</text>
+            <text x="482" y="258" text-anchor="middle" class="part-sub">58mm × 8.5mm</text>
+          </g>
+
+          <!-- Part 5: Steam Valve Seal -->
+          <g id="part-steam-wand" class="svg-part" tabindex="0" role="button" aria-label="Steam Valve Seal">
+            <rect x="416" y="302" width="132" height="56" rx="8" class="part-shape" />
+            <text x="482" y="328" text-anchor="middle" class="part-label">Steam Wand Seal</text>
+            <text x="482" y="345" text-anchor="middle" class="part-sub">EPDM O-Ring Kit</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Selected Part Inspector -->
+      <div id="part-inspector" class="subcard">
+        <div class="subcard-head">
+          <h3 id="inspector-part-name">Select a schematic component</h3>
+          <span id="inspector-part-id" class="pill">none</span>
+        </div>
+        <p id="inspector-safety" class="safety-box">Always unplug the appliance from mains power and discharge residual water or pressure before opening panels.</p>
+        <div class="spec-grid">
+          <div><strong>Part Spec:</strong> <span id="inspector-spec">—</span></div>
+          <div><strong>Multimeter Spec:</strong> <span id="inspector-meter-range">—</span></div>
+          <div><strong>Required Tools:</strong> <span id="inspector-tools">—</span></div>
+          <div><strong>Diagnostic Note:</strong> <span id="inspector-diag-note">Pick a part on the diagram or select a fault code above.</span></div>
+        </div>
+
+        <form id="multimeter-form" class="inline-form">
+          <label for="meter-value">Log Multimeter Reading:</label>
+          <input id="meter-value" type="number" step="0.1" placeholder="e.g. 195 or 9999" required>
+          <select id="meter-unit" aria-label="Measurement unit">
+            <option value="ohm">Ω (Ohms)</option>
+            <option value="kohm">kΩ (Kilohms)</option>
+            <option value="mohm">MΩ (Megohms)</option>
+            <option value="volt">V (Volts)</option>
+          </select>
+          <button id="btn-log-meter" type="submit" class="btn-primary">Log Reading</button>
+        </form>
+        <p id="meter-feedback" class="feedback" role="status"></p>
+        <ul id="meter-log-list" class="compact-list"></ul>
+      </div>
+    </section>
+
+    <!-- Right Column: BOM + Action Inspector + Partner Network + Assistant -->
+    <div class="right-col">
+      <section class="panel" id="bom-panel" aria-labelledby="bom-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="bom-heading">Local Repair Bill of Materials (BOM)</h2>
+            <p class="muted">Saved locally in your browser · Version <span id="state-version">0</span></p>
+          </div>
+          <button id="btn-export-packet" type="button" class="btn-danger">Export Repair Packet</button>
+        </div>
+
+        <ul id="bom-list" class="bom-list"></ul>
+        <p id="bom-total" class="bom-total">Estimated Parts Total: $0.00</p>
+        <p id="bom-feedback" class="feedback" role="status"></p>
+
+        <form id="bom-manual-form" class="manual-bom-form">
+          <input id="bom-sku" type="text" placeholder="SKU (e.g. SP-DP-220-CMP)" maxlength="40" required>
+          <input id="bom-name" type="text" placeholder="Part name" maxlength="90" required>
+          <input id="bom-price" type="number" step="0.01" min="0" placeholder="Price USD" required>
+          <input id="bom-qty" type="number" min="1" max="20" value="1" required>
+          <button type="submit" class="btn-secondary">Add to BOM</button>
+        </form>
+
+        <div id="packet-preview" class="packet-preview" hidden>
+          <div class="subcard-head">
+            <h3>Generated Repair Packet</h3>
+            <button id="btn-print-packet" type="button" class="btn-secondary btn-xs">Print / Save PDF</button>
+          </div>
+          <pre id="packet-content"></pre>
+        </div>
+      </section>
+
+      <!-- Agent Action Inspector & Undo Bar (agentic-dom-bridge) -->
+      <div id="dom-bridge-inspector"></div>
+
+      <!-- Partner Directory Card -->
+      <section class="panel" id="partner-directory" aria-labelledby="partners-heading">
+        <h2 id="partners-heading">Federated Repair Network</h2>
+        <p class="muted">Independent Open Agentic Web origins queried only with your explicit consent and non-personal technical specs.</p>
+        <div class="partner-links">
+          <a id="partner-link-spares" class="partner-card" href="http://localhost:8082/" target="_blank" rel="noopener noreferrer">
+            <strong>SparesDepot Indie Parts</strong>
+            <span>OEM &amp; third-party compatible parts cross-reference</span>
+          </a>
+          <a id="partner-link-tools" class="partner-card" href="http://[::1]:8083/" target="_blank" rel="noopener noreferrer">
+            <strong>ToolCoop Neighborhood Library</strong>
+            <span>Borrowable Torx drivers, multimeters &amp; weekend Repair Cafe benches</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Embedded Open Agentic Web Assistant -->
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask WrenchWeb Diagnostics</h2>
+        <p>Diagnose washer or espresso fault codes, highlight schematic components, check spare parts at SparesDepot, check borrowable tools and Repair Cafe benches at ToolCoop, manage your Repair BOM, and export a printable Repair Packet.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

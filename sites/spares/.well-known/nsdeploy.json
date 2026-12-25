@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenchweb_spares",
+      "front_man": "wrenchweb_spares_assistant",
+      "aliases": [
+        "wrenchweb_spares",
+        "wrenchweb_spares_assistant"
+      ],
+      "url": "wrenchweb_spares"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
