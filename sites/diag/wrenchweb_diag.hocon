@@ -21,8 +21,8 @@
     },
 
     "link_labels": {
-        "http://localhost:8082/wrenchweb_spares": "SparesDepot Indie Parts",
-        "http://[::1]:8083/wrenchweb_tools": "ToolCoop Neighborhood Library"
+        "https://wrenchweb-spares.pages.dev/wrenchweb_spares": "SparesDepot Indie Parts",
+        "https://wrenchweb-tools.pages.dev/wrenchweb_tools": "ToolCoop Neighborhood Library"
     },
 
     "commondefs": {
@@ -101,8 +101,8 @@ How to work:
                 "website_add_to_repair_bom",
                 "website_remove_from_repair_bom",
                 "website_export_repair_packet",
-                "http://localhost:8082/wrenchweb_spares",
-                "http://[::1]:8083/wrenchweb_tools"
+                "https://wrenchweb-spares.pages.dev/wrenchweb_spares",
+                "https://wrenchweb-tools.pages.dev/wrenchweb_tools"
             ]
         }
     ]

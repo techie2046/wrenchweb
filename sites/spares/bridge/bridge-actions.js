@@ -4,7 +4,7 @@ import { SPARES_CATALOG, ALL_SPARES_SKUS, searchCompatibleParts } from "../catal
 
 class BridgeActions {
   static CALLERS = [
-    "http://127.0.0.1:8081",
+    "https://wrenchweb-diag.pages.dev",
   ];
 
   static registerActions(actions) {
